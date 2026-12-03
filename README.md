@@ -1,0 +1,58 @@
+# Excel Data Explorer
+
+A read-only web dashboard for exploring `data/product_dataset.xlsx`: search, categories, subcategories,
+products, founders, sortable/paginated table and a full record-details panel.
+
+**Stack:** Python 3.12 (OOP, standard library + OpenPyXL) · HTML/CSS/Vanilla JS · Vercel. No database, no framework.
+
+## Run locally
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python server.py                   # open http://localhost:8000
+python -m unittest discover -s tests -t .   # run all tests
+```
+
+## How it works
+| Folder | Purpose |
+|---|---|
+| `backend/excel_reader.py` | `ExcelReader` – opens the workbook read-only, trims header spaces, keeps blanks as blanks |
+| `backend/data_manager.py` | `DataManager` – holds records, unique categories/subcategories/products/founders |
+| `backend/search_engine.py` | `SearchEngine` – partial, case-insensitive search across all columns, filters, sorting, pagination |
+| `backend/dashboard_service.py` | `DashboardService` – stats, record pages, record details |
+| `backend/api_router.py` | Maps URLs to service calls and HTTP status codes (shared by Vercel and `server.py`) |
+| `api/*.py` | Thin Vercel Functions that call the router |
+| `frontend/` | `index.html`, `styles.css`, `api.js`, `components.js`, `app.js` |
+| `data/` | The Excel workbook (read-only) |
+
+### API (all GET, JSON)
+`/api/health` · `/api/stats` · `/api/records` · `/api/record?id=` · `/api/search?q=` ·
+`/api/categories` · `/api/subcategories?category=` · `/api/products` · `/api/founders`
+
+`/api/records` accepts: `q, category, subcategory, product, founder, sort, dir (asc|desc), page, page_size (1-200)`.
+A record's `id` is its **Excel row number**.
+
+### Data handling notes
+- Original values are never changed. Leading/trailing spaces are trimmed for display; blanks show as “—”.
+- Category/subcategory lists group names that differ only by **case or spacing** (`Marketing ` = `Marketing`).
+  Different spellings (e.g. `Sale and Leads` vs `Sales & Leads`) are **not** merged — fix them in the workbook if desired.
+- “Records with Email” counts cells containing an `@` (cells saying “No contact details available.” are not counted).
+- Phone numbers are shown exactly as stored in Excel; `tel:` links use the digits as stored.
+
+## Updating the data
+The deployed site is read-only. To change data: replace `data/product_dataset.xlsx`
+(same name, or any single `.xlsx` in `data/`), commit, push — Vercel redeploys automatically.
+Optional env vars: `EXCEL_PATH`, `EXCEL_SHEET`.
+
+## Deploy (beginner steps)
+1. **GitHub:** create a new empty repository (no README) at github.com/new, then in this folder:
+   ```bash
+   git remote add origin https://github.com/<your-username>/excel-data-explorer.git
+   git branch -M main
+   git push -u origin main
+   ```
+2. **Vercel:** sign in at vercel.com with GitHub → **Add New… → Project** → import the repository.
+   Leave *Framework Preset* as **Other**; do not override build settings (`vercel.json` handles them) → **Deploy**.
+3. **Check:** open `https://<your-project>.vercel.app/api/health` — you should see `{"status": "ok", "records": 142, ...}`.
+   Then open the home page and try a search.

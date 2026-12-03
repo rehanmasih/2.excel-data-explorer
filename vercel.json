@@ -1,0 +1,16 @@
+{
+  "outputDirectory": "frontend",
+  "functions": {
+    "api/*.py": {
+      "includeFiles": "{backend,data}/**",
+      "maxDuration": 10
+    }
+  },
+  "rewrites": [
+    { "source": "/api/record", "destination": "/api/records?route=record" },
+    { "source": "/api/categories", "destination": "/api/filters?route=categories" },
+    { "source": "/api/subcategories", "destination": "/api/filters?route=subcategories" },
+    { "source": "/api/products", "destination": "/api/filters?route=products" },
+    { "source": "/api/founders", "destination": "/api/filters?route=founders" }
+  ]
+}
