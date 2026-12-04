@@ -1,11 +1,13 @@
 """Merge workbooks, standardise spellings and remove duplicate records.
 
-Usage:  python tools/clean_workbook.py OUTPUT.xlsx INPUT1.xlsx [INPUT2.xlsx ...]
+Usage:  python tools/clean_workbook.py [--unique-founders] OUTPUT.xlsx INPUT1.xlsx [INPUT2.xlsx ...]
+--unique-founders  also drop every later row whose Founder_Name repeats (first row wins).
 Earlier inputs win ties. Inputs are only read, never modified.
 Sheet 1 = cleaned records; sheet 'Removed_Duplicates' = every dropped row.
 """
 from __future__ import annotations
 
+import re
 import sys
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -59,7 +61,12 @@ def same_product(a: str | None, b: str | None) -> bool:
     return bool(a and b) and SequenceMatcher(None, a, b).ratio() >= SIMILAR
 
 
-def clean(paths: list[str]):
+def founder_key(name: str | None) -> str:
+    """Founder name ignoring case, spacing and punctuation ('Devin D.' == 'Devin D')."""
+    return squash(re.sub(r"[^\w\s]", "", name or "")).casefold()
+
+
+def clean(paths: list[str], unique_founders: bool = False):
     sheets = [ExcelReader(p).read() for p in paths]
     columns = sheets[0].columns
     kept: list[dict] = []
@@ -83,6 +90,18 @@ def clean(paths: list[str]):
                 if not match["fields"].get(c) and fields.get(c):
                     match["fields"][c] = fields[c]
             removed.append({**entry, "kept": match["src"], "exact": exact})
+    if unique_founders:
+        first: dict[str, dict] = {}
+        survivors: list[dict] = []
+        for entry in kept:
+            key = founder_key(entry["fields"].get("Founder_Name"))
+            if key and key in first:
+                removed.append({**entry, "kept": first[key]["src"], "exact": False, "reason": "repeated founder"})
+            else:
+                if key:
+                    first[key] = entry
+                survivors.append(entry)
+        kept = survivors
     return columns, kept, removed
 
 
@@ -101,7 +120,7 @@ def write(out: str, columns: list[str], kept: list[dict], removed: list[dict]) -
     log.append(columns + ["Removed_From", "Duplicate_Of", "Match_Type"])
     for e in removed:
         log.append([e["fields"].get(c) for c in columns]
-                   + [e["src"], e["kept"], "exact repeat" if e["exact"] else "near-duplicate (review)"])
+                   + [e["src"], e["kept"], e.get("reason") or ("exact repeat" if e["exact"] else "near-duplicate (review)")])
     for sheet in (ws, log):
         for col in sheet.columns:
             width = max(len(str(c.value or "")) for c in col[:60])
@@ -113,9 +132,12 @@ def write(out: str, columns: list[str], kept: list[dict], removed: list[dict]) -
 if __name__ == "__main__":
     if len(sys.argv) < 3:
         sys.exit(__doc__)
-    cols, kept, removed = clean(sys.argv[2:])
-    write(sys.argv[1], cols, kept, removed)
-    near = [r for r in removed if not r["exact"]]
+    args = [a for a in sys.argv[1:] if a != "--unique-founders"]
+    cols, kept, removed = clean(args[1:], "--unique-founders" in sys.argv)
+    write(args[0], cols, kept, removed)
+    near = [r for r in removed if not r["exact"] and not r.get("reason")]
+    fnd = [r for r in removed if r.get("reason")]
+    print(f"repeated-founder rows removed: {len(fnd)}")
     print(f"kept {len(kept)} | removed {len(removed)} ({len(removed) - len(near)} exact, {len(near)} near-duplicate)")
     for r in near:
         print("  near:", r["src"], "->", r["kept"], "|", r["fields"].get("Product_name"), "|", r["fields"].get("Founder_Name"))

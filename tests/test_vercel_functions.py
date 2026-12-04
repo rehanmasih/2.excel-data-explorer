@@ -36,13 +36,13 @@ def request(name, path, method="GET"):
 
 class VercelFunctionTests(unittest.TestCase):
     def test_health(self):
-        self.assertEqual(request("health", "/api/health")[1]["records"], 135)
+        self.assertEqual(request("health", "/api/health")[1]["records"], 129)
 
     def test_stats(self):
-        self.assertEqual(request("stats", "/api/stats")[1]["cards"]["total_records"], 135)
+        self.assertEqual(request("stats", "/api/stats")[1]["cards"]["total_records"], 129)
 
     def test_records_and_record_rewrite(self):
-        self.assertEqual(request("records", "/api/records?page_size=5")[1]["total"], 135)
+        self.assertEqual(request("records", "/api/records?page_size=5")[1]["total"], 129)
         status, body = request("records", "/api/records?route=record&id=2")
         self.assertEqual((status, body["record"]["id"]), (200, 2))
         self.assertEqual(request("records", "/api/records?route=record&id=1")[0], 404)
@@ -53,7 +53,7 @@ class VercelFunctionTests(unittest.TestCase):
 
     def test_filters_via_rewrite_style_urls(self):
         for route, key, size in [("categories", "categories", 7), ("subcategories", "subcategories", 21),
-                                 ("products", "products", 109), ("founders", "founders", 129)]:
+                                 ("products", "products", 106), ("founders", "founders", 128)]:
             status, body = request("filters", f"/api/filters?route={route}")
             self.assertEqual((status, len(body[key])), (200, size), route)
         # Also works if Vercel passes the original, un-rewritten path.

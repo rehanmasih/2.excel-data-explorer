@@ -19,19 +19,19 @@ class DataManagerTests(unittest.TestCase):
 
     def test_categories_group_spacing_and_case(self):
         cats = {c["name"]: c["count"] for c in self.dm.categories()}
-        self.assertEqual(cats["Marketing"], 53)
+        self.assertEqual(cats["Marketing"], 49)
         self.assertEqual(cats["Linkedinpost"], 23)
-        self.assertEqual(sum(cats.values()), 135)
+        self.assertEqual(sum(cats.values()), 129)
         self.assertEqual(len(cats), 7)
 
     def test_subcategories_filtered_by_category(self):
         subs = {s["name"]: s["count"] for s in self.dm.subcategories("marketing")}
-        self.assertEqual(subs["SEO & Analytics"], 16)
-        self.assertEqual(sum(subs.values()), 53)
+        self.assertEqual(subs["SEO & Analytics"], 15)
+        self.assertEqual(sum(subs.values()), 49)
 
     def test_products_exclude_blank_names(self):
         products = self.dm.products()
-        self.assertEqual(sum(p["count"] for p in products), 135 - 23)
+        self.assertEqual(sum(p["count"] for p in products), 129 - 23)
         self.assertTrue(all(p["record_ids"] for p in products))
 
     def test_founders_unique_and_trimmed(self):

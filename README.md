@@ -47,7 +47,10 @@ no email — with the same or near-identical product name). Dropped rows are kep
 `Removed_Duplicates` sheet of the output so nothing is lost silently.
 ```bash
 python tools/clean_workbook.py data/product_dataset.xlsx NEWEST.xlsx OLDER.xlsx
+# also keep only ONE row per founder (first row wins; later rows are logged in Removed_Duplicates):
+python tools/clean_workbook.py --unique-founders data/product_dataset.xlsx NEWEST.xlsx OLDER.xlsx
 ```
+The current workbook was built with `--unique-founders`, so every founder appears once.
 `archive/` holds the original uploads (not used by the app).
 
 ## Updating the data
