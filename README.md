@@ -40,6 +40,16 @@ A record's `id` is its **Excel row number**.
 - “Records with Email” counts cells containing an `@` (cells saying “No contact details available.” are not counted).
 - Phone numbers are shown exactly as stored in Excel; `tel:` links use the digits as stored.
 
+## Cleaning / merging workbooks
+`tools/clean_workbook.py` merges one or more workbooks, standardises obvious spelling variants
+(see the maps at the top of the script), and removes duplicates (same email — or LinkedIn link when there is
+no email — with the same or near-identical product name). Dropped rows are kept in the
+`Removed_Duplicates` sheet of the output so nothing is lost silently.
+```bash
+python tools/clean_workbook.py data/product_dataset.xlsx NEWEST.xlsx OLDER.xlsx
+```
+`archive/` holds the original uploads (not used by the app).
+
 ## Updating the data
 The deployed site is read-only. To change data: replace `data/product_dataset.xlsx`
 (same name, or any single `.xlsx` in `data/`), commit, push — Vercel redeploys automatically.

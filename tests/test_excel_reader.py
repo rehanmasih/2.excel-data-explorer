@@ -13,7 +13,7 @@ class ExcelReaderTests(unittest.TestCase):
         cls.sheet = ExcelReader(WORKBOOK).read()
 
     def test_record_count(self):
-        self.assertEqual(len(self.sheet.records), 142)
+        self.assertEqual(len(self.sheet.records), 135)
 
     def test_columns_detected_and_trimmed(self):
         self.assertEqual(
@@ -33,7 +33,14 @@ class ExcelReaderTests(unittest.TestCase):
 
     def test_ids_are_excel_row_numbers(self):
         self.assertEqual(self.sheet.records[0]["id"], 2)
-        self.assertEqual(self.sheet.records[-1]["id"], 143)
+        self.assertEqual(self.sheet.records[-1]["id"], 136)
+
+    def test_reads_cleaned_sheet_not_removed_log(self):
+        self.assertEqual(self.sheet.sheet_name, "Sheet1")
+
+    def test_no_exact_duplicate_records(self):
+        rows = [tuple((v or "").casefold() for v in r["fields"].values()) for r in self.sheet.records]
+        self.assertEqual(len(rows), len(set(rows)))
 
     def test_missing_file_raises(self):
         with self.assertRaises(ExcelReadError):

@@ -18,7 +18,7 @@ class SearchTests(unittest.TestCase):
         return [r["fields"]["Product_name"] for r in results]
 
     def test_empty_query_returns_everything(self):
-        self.assertEqual(len(self.se.search()), 142)
+        self.assertEqual(len(self.se.search()), 135)
 
     def test_product_partial_case_insensitive(self):
         self.assertIn("WPGraft", self.names(self.se.search("wpgr")))
@@ -37,7 +37,7 @@ class SearchTests(unittest.TestCase):
         self.assertTrue(any(r["id"] == 2 for r in self.se.search("38766154457")))
 
     def test_category_and_subcategory_search(self):
-        self.assertEqual(len(self.se.search("seo & analytics")), 20)
+        self.assertEqual(len(self.se.search("seo & analytics")), 16)
         self.assertEqual(len(self.se.search("linkedinpost")), 23)
 
     def test_link_search(self):
@@ -48,7 +48,7 @@ class SearchTests(unittest.TestCase):
 
     def test_category_filter_combined_with_subcategory(self):
         found = self.se.search(category="Marketing", subcategory="seo & analytics")
-        self.assertEqual(len(found), 20)
+        self.assertEqual(len(found), 16)
         self.assertEqual(self.se.search(category="Operations", subcategory="SEO & Analytics"), [])
 
     def test_founder_and_product_filters(self):
@@ -75,7 +75,7 @@ class SearchTests(unittest.TestCase):
     def test_pagination(self):
         allr = self.se.search()
         page, pages = self.se.paginate(allr, 6, 25)
-        self.assertEqual((len(page), pages), (17, 6))
+        self.assertEqual((len(page), pages), (10, 6))
         page, _ = self.se.paginate(allr, 99, 25)
         self.assertEqual(page, [])
 

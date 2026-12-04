@@ -17,22 +17,22 @@ def call(url, method="GET", default=None):
 class ApiRouterTests(unittest.TestCase):
     def test_health(self):
         status, body = call("/api/health")
-        self.assertEqual((status, body["status"], body["records"]), (200, "ok", 142))
+        self.assertEqual((status, body["status"], body["records"]), (200, "ok", 135))
 
     def test_stats_cards(self):
         status, body = call("/api/stats")
         cards = body["cards"]
         self.assertEqual(status, 200)
-        self.assertEqual(cards["total_records"], 142)
-        self.assertEqual(cards["total_categories"], 8)
-        self.assertEqual(cards["total_products"], 104)
-        self.assertEqual(cards["total_founders"], 121)
-        self.assertEqual(cards["records_with_phone"], 51)
-        self.assertEqual(cards["records_with_email"], 135)  # 140 filled - 5 "No contact details available."
+        self.assertEqual(cards["total_records"], 135)
+        self.assertEqual(cards["total_categories"], 7)
+        self.assertEqual(cards["total_products"], 109)
+        self.assertEqual(cards["total_founders"], 129)
+        self.assertEqual(cards["records_with_phone"], 48)
+        self.assertEqual(cards["records_with_email"], 128)  # excludes blank and "No contact details available."
 
     def test_records_pagination_and_sort(self):
         status, body = call("/api/records?page=2&page_size=10&sort=Category&dir=desc")
-        self.assertEqual((status, body["total"], body["page"], len(body["records"])), (200, 142, 2, 10))
+        self.assertEqual((status, body["total"], body["page"], len(body["records"])), (200, 135, 2, 10))
 
     def test_records_filters(self):
         _, body = call("/api/records?category=Marketing&subcategory=Social%20Media")
@@ -54,13 +54,13 @@ class ApiRouterTests(unittest.TestCase):
     def test_vercel_rewrite_style_route_param(self):
         status, body = call("/api/filters?route=categories", default=None)
         self.assertEqual(status, 200)
-        self.assertEqual(len(body["categories"]), 8)
+        self.assertEqual(len(body["categories"]), 7)
 
     def test_lists(self):
-        self.assertEqual(len(call("/api/products")[1]["products"]), 104)
-        self.assertEqual(len(call("/api/founders")[1]["founders"]), 121)
+        self.assertEqual(len(call("/api/products")[1]["products"]), 109)
+        self.assertEqual(len(call("/api/founders")[1]["founders"]), 129)
         subs = call("/api/subcategories?category=Operations")[1]["subcategories"]
-        self.assertEqual(sum(s["count"] for s in subs), 20)
+        self.assertEqual(sum(s["count"] for s in subs), 18)
 
     def test_invalid_requests(self):
         self.assertEqual(call("/api/records?page=0")[0], 400)
@@ -94,7 +94,7 @@ class LiveServerTests(unittest.TestCase):
         status, ctype, raw = self.get("/api/health")
         self.assertEqual(status, 200)
         self.assertIn("application/json", ctype)
-        self.assertEqual(json.loads(raw)["records"], 142)
+        self.assertEqual(json.loads(raw)["records"], 135)
 
     def test_error_status_over_http(self):
         self.assertEqual(self.get("/api/record?id=99999")[0], 404)
