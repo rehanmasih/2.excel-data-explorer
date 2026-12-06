@@ -10,7 +10,7 @@ products, founders, sortable/paginated table and a full record-details panel.
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python server.py                   # open http://localhost:8000
+python dev.py                      # open http://localhost:8000
 python -m unittest discover -s tests -t .   # run all tests
 ```
 
@@ -21,9 +21,10 @@ python -m unittest discover -s tests -t .   # run all tests
 | `backend/data_manager.py` | `DataManager` – holds records, unique categories/subcategories/products/founders |
 | `backend/search_engine.py` | `SearchEngine` – partial, case-insensitive search across all columns, filters, sorting, pagination |
 | `backend/dashboard_service.py` | `DashboardService` – stats, record pages, record details |
-| `backend/api_router.py` | Maps URLs to service calls and HTTP status codes (shared by Vercel and `server.py`) |
-| `api/*.py` | Thin Vercel Functions that call the router |
-| `frontend/` | `index.html`, `styles.css`, `api.js`, `components.js`, `app.js` |
+| `backend/api_router.py` | Maps URLs to service calls and HTTP status codes (used by `app.py`) |
+| `app.py` | **The single Vercel entrypoint** (WSGI `app`): serves `/api/*` and the website |
+| `dev.py` | Local development server (runs the same `app`) |
+| `web/` | Frontend: `index.html`, `styles.css`, `api.js`, `components.js`, `app.js` |
 | `data/` | The Excel workbook (read-only) |
 
 ### API (all GET, JSON)
@@ -66,6 +67,12 @@ Optional env vars: `EXCEL_PATH`, `EXCEL_SHEET`.
    git push -u origin main
    ```
 2. **Vercel:** sign in at vercel.com with GitHub → **Add New… → Project** → import the repository.
-   Leave *Framework Preset* as **Other**; do not override build settings (`vercel.json` handles them) → **Deploy**.
+   Leave all settings on their defaults (no build command, no output directory) → **Deploy**.
+   `vercel.json` is intentionally empty: Vercel finds `app.py` automatically.
 3. **Check:** open `https://<your-project>.vercel.app/api/health` — you should see `{"status": "ok", "records": 142, ...}`.
    Then open the home page and try a search.
+
+## Troubleshooting deploys
+- `PYTHON_ENTRYPOINT_NOT_FOUND`: the repository root must contain `app.py` exporting `app` (it does). Make sure you pushed the latest files.
+- API returns a 500 “Data source problem”: `data/product_dataset.xlsx` is missing or unreadable.
+- Do not add `rewrites`, `functions` or `outputDirectory` to `vercel.json` — they are not needed and can break routing.

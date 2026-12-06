@@ -3,11 +3,10 @@ import threading
 import unittest
 import urllib.error
 import urllib.request
-from http.server import ThreadingHTTPServer
-from functools import partial
+from wsgiref.simple_server import make_server
 
 from backend.api_router import ROUTER
-from server import FRONTEND, DevHandler
+from app import app
 
 
 def call(url, method="GET", default=None):
@@ -75,7 +74,7 @@ class LiveServerTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), partial(DevHandler, directory=str(FRONTEND)))
+        cls.server = make_server("127.0.0.1", 0, app)
         cls.port = cls.server.server_address[1]
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
 
