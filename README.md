@@ -1,7 +1,7 @@
 # Excel Data Explorer
 
-A read-only web dashboard for exploring `data/product_dataset.xlsx`: search, categories, subcategories,
-products, founders, sortable/paginated table and a full record-details panel.
+A read-only web dashboard for exploring `data/product_dataset.xlsx`: Overview, All Records (global search, category/subcategory filters,
+sortable and paginated table), Subcategories, and a full record-details panel. Fully responsive (phone, tablet, laptop, desktop).
 
 **Stack:** Python 3.12 (OOP, standard library + OpenPyXL) · HTML/CSS/Vanilla JS · Vercel. No database, no framework.
 
