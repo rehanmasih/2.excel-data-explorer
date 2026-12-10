@@ -67,12 +67,13 @@ Optional env vars: `EXCEL_PATH`, `EXCEL_SHEET`.
    git push -u origin main
    ```
 2. **Vercel:** sign in at vercel.com with GitHub → **Add New… → Project** → import the repository.
-   Leave all settings on their defaults (no build command, no output directory) → **Deploy**.
-   `vercel.json` is intentionally empty: Vercel finds `app.py` automatically.
+   Do **not** type anything into *Build Command*, *Install Command* or *Output Directory* — keep those boxes empty
+   (the grey placeholder text is not a value). `vercel.json` already forces them to Vercel's defaults.
 3. **Check:** open `https://<your-project>.vercel.app/api/health` — you should see `{"status": "ok", "records": 142, ...}`.
    Then open the home page and try a search.
 
 ## Troubleshooting deploys
 - `PYTHON_ENTRYPOINT_NOT_FOUND`: the repository root must contain `app.py` exporting `app` (it does). Make sure you pushed the latest files.
 - API returns a 500 “Data source problem”: `data/product_dataset.xlsx` is missing or unreadable.
-- Do not add `rewrites`, `functions` or `outputDirectory` to `vercel.json` — they are not needed and can break routing.
+- `Command "..." exited with 127` / `Leave: command not found`: a command was typed into Project Settings → Build & Development Settings. Turn those OVERRIDE switches off (empty boxes) and redeploy.
+- Do not add `rewrites` or `functions` to `vercel.json` — they are not needed and can break routing.
