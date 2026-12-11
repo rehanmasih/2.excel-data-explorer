@@ -5,15 +5,8 @@ import re
 from typing import Any
 
 from backend.data_manager import DataManager
+from backend.errors import NotFoundError, ValidationError  # noqa: F401  (re-exported)
 from backend.search_engine import SearchEngine
-
-
-class ValidationError(ValueError):
-    """The request parameters are invalid (HTTP 400)."""
-
-
-class NotFoundError(LookupError):
-    """The requested record does not exist (HTTP 404)."""
 
 
 class DashboardService:
